@@ -16,9 +16,11 @@
  */
 
 import { Page } from 'puppeteer';
+import type { SendHistoryOptions } from '@wppconnect/wa-js/dist/group/functions/sendHistory';
 import { CreateConfig } from '../../config/create-config';
 import {
   evaluateAndReturn,
+  evaluateWithErrorCode,
   base64MimeType,
   fileToBase64,
   downloadFileToBase64,
@@ -451,6 +453,29 @@ export class GroupLayer extends RetrieverLayer {
       this.page,
       ({ groupId }) => WPP.group.getMembershipRequests(groupId),
       { groupId }
+    );
+  }
+
+  /**
+   * Sends the group message history to a participant using WhatsApp's native flow.
+   * WhatsApp chooses the message count and time window. Sending is irreversible.
+   *
+   * @category Group
+   * @param groupId Group ID ('0000000000@g.us')
+   * @param participantId Participant ID ('000000000000@c.us' or '000000000000@lid')
+   * @param options Optional settings (`force`, `surface`)
+   * @returns true when the history was handed over to WhatsApp
+   */
+  public async sendGroupHistory(
+    groupId: string,
+    participantId: string,
+    options?: SendHistoryOptions
+  ): Promise<boolean> {
+    return evaluateWithErrorCode(
+      this.page,
+      ({ groupId, participantId, options }) =>
+        WPP.group.sendHistory(groupId, participantId, options),
+      { groupId, participantId, options }
     );
   }
 }

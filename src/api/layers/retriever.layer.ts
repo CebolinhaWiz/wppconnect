@@ -15,7 +15,11 @@
  * along with WPPConnect.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ChatListOptions } from '@wppconnect/wa-js/dist/chat';
+import {
+  ChatListOptions,
+  GetReactionsResult,
+  SelectedPollOptions,
+} from '@wppconnect/wa-js/dist/chat';
 import { GetMessagesFromRowIdOptions } from '@wppconnect/wa-js/dist/indexdb';
 import { Page } from 'puppeteer';
 import { CreateConfig } from '../../config/create-config';
@@ -513,30 +517,7 @@ export class RetrieverLayer extends SenderLayer {
    *
    * @category Chat
    */
-  public async getReactions(msgId: string): Promise<{
-    reactionByMe: {
-      id: any;
-      orphan: number;
-      msgId: any;
-      reactionText: string;
-      read: boolean;
-      senderUserJid: string;
-      timestamp: number;
-    };
-    reactions: {
-      aggregateEmoji: string;
-      hasReactionByMe: boolean;
-      senders: {
-        id: any;
-        orphan: number;
-        msgId: any;
-        reactionText: string;
-        read: boolean;
-        senderUserJid: string;
-        timestamp: number;
-      }[];
-    }[];
-  }> {
+  public async getReactions(msgId: string): Promise<GetReactionsResult> {
     return await evaluateAndReturn(
       this.page,
       (msgId: string) => WPP.chat.getReactions(msgId),
@@ -553,7 +534,7 @@ export class RetrieverLayer extends SenderLayer {
     msgId: any;
     chatId: Wid;
     votes: {
-      selectedOptions: number[];
+      selectedOptions: SelectedPollOptions;
       timestamp: number;
       sender: Wid;
     }[];
